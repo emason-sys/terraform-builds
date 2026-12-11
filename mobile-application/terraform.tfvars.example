@@ -1,0 +1,51 @@
+# Copy to terraform.tfvars and fill in. terraform.tfvars is git-ignored: NEVER commit it.
+
+tenancy_ocid = "ocid1.tenancy.oc1..aaaaaaaaxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx"
+region       = "uk-london-1"
+# home_region = "uk-london-1"                  # only if your tenancy home region differs from region
+# cloud_guard_reporting_region = "uk-london-1" # Cloud Guard > Settings
+# oci_config_profile = "DEFAULT"
+
+compartment_name = "Mobile_Application"
+# parent_compartment_ocid = ""   # only if Mobile_Application is NOT directly under the root compartment
+
+# Eric (admin on both VMs)
+admin_username = "mobadmin"
+admin_ssh_public_keys = [
+  "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIREPLACE_WITH_YOUR_PUBLIC_KEY eric@laptop",
+]
+
+# Developers: one entry per person, keyed by their Linux user name.
+#   sudo      = passwordless sudo on the app VM
+#   db_access = account on the DB VM too (reached by ProxyJump)
+#   db_sudo   = passwordless sudo on the DB VM
+developers = {
+  # "jsmith" = {
+  #   ssh_public_keys = ["ssh-ed25519 AAAA... jsmith@laptop"]
+  #   sudo            = true
+  #   db_access       = true
+  #   db_sudo         = false
+  # }
+}
+
+# Developer accounts are synced over SSH on apply using your admin key from
+# ssh-agent (ssh-add ~/.ssh/mobileapp_admin). Or point to the key file:
+# provisioner_private_key_path = "~/.ssh/mobileapp_admin"
+
+# SSH is open to the internet because everyone's IP changes (key-only + fail2ban).
+# Tighten when ranges are known:
+# ssh_allowed_cidrs = ["203.0.113.0/24", "198.51.100.17/32"]
+ssh_allowed_cidrs = ["0.0.0.0/0"]
+
+# Port the application listens on, on the app VM (only the load balancer reaches it).
+app_backend_port = 8080
+
+# TLS: leave empty to serve a self-signed placeholder. After importing the wildcard
+# certificate into the OCI Certificates service, put its OCID here (runbook Phase 7).
+lb_certificate_ids = []
+
+# WAF: BLOCK (default) or DETECTION while tuning false positives.
+waf_mode = "BLOCK"
+
+budget_amount       = 175
+budget_alert_emails = ["you@example.com"]

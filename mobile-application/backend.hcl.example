@@ -1,0 +1,9 @@
+# Copy to backend.hcl (git-ignored) and run:
+#   terraform init -backend-config=backend.hcl
+# scripts/bootstrap-state-bucket.sh writes this file for you.
+bucket              = "mobileapp-tfstate"
+namespace           = "REPLACE_WITH_OBJECT_STORAGE_NAMESPACE" # oci os ns get
+key                 = "mobile-application/terraform.tfstate"
+region              = "uk-london-1"
+auth                = "APIKey"
+config_file_profile = "DEFAULT"
